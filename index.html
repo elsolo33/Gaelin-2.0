@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaelin's Habit Tracker</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --deep-violet: #2d1b69;
+  --mid-purple: #7c3aed;
+  --soft-lavender: #b794f6;
+  --pale-lilac: #e9d5ff;
+  --gold: #f6c744;
+  --gold-soft: #fde68a;
+  --teal: #2dd4bf;
+  --teal-soft: #99f6e4;
+  --coral: #fb7185;
+  --coral-soft: #fecdd3;
+  --sky: #38bdf8;
+  --sky-soft: #bae6fd;
+  --chelsea-blue: #034694;
+  --chelsea-blue-soft: #1a6fc4;
+  --bg-dark: #1a0e3e;
+  --glass-bg: rgba(255,255,255,0.08);
+  --glass-border: rgba(255,255,255,0.15);
+  --text-primary: #f3e8ff;
+  --text-secondary: rgba(243,232,255,0.7);
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: linear-gradient(135deg, #1a0e3e 0%, #2d1b69 40%, #4c1d95 70%, #2d1b69 100%);
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Chelsea Women's FC backdrop */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.5'%3E%3Ccircle cx='60' cy='60' r='52'/%3E%3Ccircle cx='60' cy='60' r='46'/%3E%3Cpath d='M60 18 L60 14 M60 106 L60 102 M18 60 L14 60 M106 60 L102 60' stroke-width='2'/%3E%3Cpath d='M60 25 C55 30 42 38 42 55 C42 62 45 68 50 73 L47 85 L42 95 C50 103 60 106 60 106 C60 106 70 103 78 95 L73 85 L70 73 C75 68 78 62 78 55 C78 38 65 30 60 25Z' fill='%23ffffff' stroke='none'/%3E%3Ccircle cx='52' cy='48' r='3' fill='%23000' stroke='none'/%3E%3Ccircle cx='68' cy='48' r='3' fill='%23000' stroke='none'/%3E%3Cpath d='M55 60 Q60 66 65 60' stroke='%23000' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  background-repeat: repeat;
+}
+
+/* Large hero crest watermark */
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -80px;
+  right: -60px;
+  width: 450px;
+  height: 450px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.5'%3E%3Ccircle cx='100' cy='100' r='92'/%3E%3Ccircle cx='100' cy='100' r='82'/%3E%3Cpath d='M100 20 L100 12 M100 188 L100 180 M20 100 L12 100 M188 100 L180 100' stroke-width='3'/%3E%3Cpath d='M72 82 L68 70 L58 72 M128 82 L132 70 L142 72' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M100 35 C92 42 72 55 72 82 C72 94 78 104 86 112 L82 132 L74 152 C84 164 96 172 100 174 C104 172 116 164 126 152 L118 132 L114 112 C122 104 128 94 128 82 C128 55 108 42 100 35Z' fill='%23ffffff' stroke='none'/%3E%3Ccircle cx='88' cy='72' r='5' fill='%23000' stroke='none'/%3E%3Ccircle cx='112' cy='72' r='5' fill='%23000' stroke='none'/%3E%3Cpath d='M92 90 Q100 100 108 90' stroke='%23000' stroke-width='2.5'/%3E%3Ctext x='100' y='198' text-anchor='middle' font-size='14' font-weight='bold' font-family='serif' fill='%23ffffff' stroke='none'%3ECHELSEA%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+body > * { position: relative; z-index: 1; }
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 3px; }
+
+/* Glass Card */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+}
+
+/* ─── HEADER ─── */
+header {
+  text-align: center;
+  padding: 32px 20px 16px;
+  position: relative;
+}
+
+header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--teal-soft), var(--pale-lilac), var(--gold-soft), var(--coral-soft));
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 6s ease-in-out infinite;
+  letter-spacing: -0.5px;
+}
+
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 14px;
+}
+
+.month-nav button {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.month-nav button:hover { background: rgba(255,255,255,0.15); transform: scale(1.1); }
+
+.month-nav span {
+  font-size: 1.15rem;
+  font-weight: 600;
+  min-width: 180px;
+}
+
+.view-toggle {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+.view-toggle button {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  padding: 8px 22px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.25s;
+}
+
+.view-toggle button:hover, .view-toggle button.active {
+  background: rgba(124,58,237,0.4);
+  border-color: var(--mid-purple);
+}
+
+/* ─── LAYOUT ─── */
+.app-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+}
+
+.monthly-view {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+@media (max-width: 800px) {
+  .monthly-view { grid-template-columns: 1fr; }
+  header h1 { font-size: 1.5rem; }
+}
+
+/* ─── TOP PROGRESS BAR ─── */
+.top-progress {
+  padding: 18px 24px;
+  margin-bottom: 20px;
+}
+
+.top-progress h3 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.top-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.top-progress-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#topProgressLabel {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.top-progress-detail {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.top-streak-row {
+  display: flex;
+  gap: 24px;
+  margin-top: 12px;
+}
+
+.top-streak-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.top-streak-num {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--coral);
+}
+
+.top-streak-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* ─── TODAY'S FOCUS ─── */
+.today-card {
+  padding: 24px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.today-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 30% 30%, rgba(45,212,191,0.1) 0%, rgba(124,58,237,0.08) 40%, transparent 60%);
+  pointer-events: none;
+}
+
+.today-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.today-header h2 { font-size: 1.15rem; font-weight: 600; }
+
+.today-date {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.today-content {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.today-habits { flex: 1; }
+
+.today-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 100px;
+}
+
+/* Progress Ring */
+.progress-ring-wrap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+}
+
+.progress-ring {
+  transform: rotate(-90deg);
+  width: 90px;
+  height: 90px;
+}
+
+.progress-ring circle {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  shape-rendering: geometricPrecision;
+}
+
+.progress-ring .bg { stroke: rgba(255,255,255,0.1); }
+
+.progress-ring .fg {
+  stroke: var(--teal);
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.4,0,0.2,1), stroke 0.3s;
+}
+
+.progress-ring .fg.complete { stroke: var(--gold); }
+
+.progress-pct {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* Streak */
+.streak-badge {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--coral);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ─── HABIT CHECKBOX ─── */
+.habit-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.2s;
+}
+
+.habit-item:last-child { border-bottom: none; }
+.habit-item:active { opacity: 0.7; }
+
+.habit-check {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 2px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  flex-shrink: 0;
+}
+
+.habit-check.checked {
+  background: linear-gradient(135deg, var(--teal), var(--teal-soft));
+  border-color: var(--teal);
+  animation: checkPop 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+
+@keyframes checkPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.habit-check svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: white;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0);
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  shape-rendering: geometricPrecision;
+}
+
+.habit-check.checked svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.habit-label {
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+
+.habit-item.done .habit-label {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+  text-decoration-color: rgba(255,255,255,0.3);
+}
+
+/* ─── CALENDAR GRID ─── */
+.calendar-section {
+  padding: 20px;
+  background: #ffffff;
+  border: none;
+  color: #1e1b4b;
+}
+
+.calendar-section h3 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cal-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.cal-header span {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #9ca3af;
+  text-transform: uppercase;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  border: 2px solid transparent;
+}
+
+.cal-day.empty { cursor: default; }
+
+.cal-day.future {
+  border-color: #e5e7eb;
+  color: #9ca3af;
+}
+
+.cal-day.partial {
+  background: #ede9fe;
+  border-color: #c4b5fd;
+  color: #5b21b6;
+}
+
+.cal-day.complete {
+  background: linear-gradient(135deg, var(--teal), #5eead4);
+  border-color: var(--teal);
+  color: white;
+  font-weight: 700;
+}
+
+.cal-day.complete::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+.cal-day.today {
+  border-color: var(--coral);
+  border-width: 3px;
+  box-shadow: 0 0 14px rgba(251,113,133,0.45), inset 0 0 6px rgba(251,113,133,0.1);
+  background: #fff1f2;
+  color: var(--coral);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.cal-day:not(.empty):hover {
+  transform: scale(1.1);
+  z-index: 2;
+}
+
+.cal-day.selected {
+  border-color: var(--sky);
+  box-shadow: 0 0 12px rgba(56,189,248,0.35);
+}
+
+/* Chain connector between consecutive complete days */
+.cal-day.chain-right::before {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 3px;
+  background: var(--teal);
+  opacity: 0.5;
+  z-index: 1;
+  border-radius: 1px;
+}
+
+/* ─── DAY DETAIL POPOVER ─── */
+.day-detail {
+  padding: 16px;
+  margin-top: 12px;
+  display: none;
+}
+
+.day-detail.show { display: block; animation: slideUp 0.25s ease; }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.day-detail {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  color: #1e1b4b;
+}
+
+.day-detail-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #6b7280;
+}
+
+.day-detail .habit-item { border-bottom-color: #e5e7eb; }
+.day-detail .habit-item.done .habit-label { color: #9ca3af; text-decoration-color: #d1d5db; }
+.day-detail .habit-label { color: #1e1b4b; }
+.day-detail .habit-check { border-color: #d1d5db; }
+
+/* ─── SIDEBAR ─── */
+.sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+.sidebar-card { padding: 20px; }
+
+.sidebar-card h3 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+
+/* Habit management */
+.habit-manage-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.habit-manage-item:last-child { border-bottom: none; }
+
+.habit-manage-name {
+  font-size: 0.88rem;
+  flex: 1;
+}
+
+.habit-manage-stats {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-right: 10px;
+  white-space: nowrap;
+}
+
+.habit-manage-remove {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.3);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.habit-manage-remove:hover { color: #f87171; background: rgba(248,113,113,0.15); }
+
+.habit-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.habit-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--teal-soft));
+  border-radius: 2px;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+.add-habit-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.add-habit-row input {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.add-habit-row input::placeholder { color: rgba(255,255,255,0.3); }
+.add-habit-row input:focus { border-color: var(--mid-purple); }
+
+.add-habit-btn {
+  background: linear-gradient(135deg, var(--teal), var(--teal-soft));
+  border: none;
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.add-habit-btn:hover { transform: scale(1.08); }
+.add-habit-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* Monthly Progress */
+.monthly-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.monthly-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sky), var(--teal), var(--gold));
+  background-size: 200% 100%;
+  border-radius: 4px;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+.monthly-progress-fill.perfect {
+  animation: goldShimmer 2s ease-in-out infinite;
+}
+
+@keyframes goldShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-top: 6px;
+  color: var(--text-secondary);
+}
+
+.streak-section {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.streak-item {
+  flex: 1;
+  text-align: center;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.04);
+}
+
+.streak-num {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--coral);
+}
+
+.streak-label {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* ─── YEAR VIEW ─── */
+.year-view {
+  margin-top: 20px;
+  display: none;
+}
+
+.year-view.show { display: block; }
+.monthly-view.hidden { display: none; }
+
+.year-progress-bar {
+  margin-bottom: 20px;
+}
+
+.year-progress-bar .glass { padding: 16px 20px; }
+
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.year-card {
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.year-card:hover { transform: translateY(-3px); border-color: var(--mid-purple); }
+
+.year-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.year-card-month { font-weight: 600; font-size: 0.95rem; }
+
+.year-card-pct {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.year-card-pct.perfect { color: var(--gold); }
+
+.year-card-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.year-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.08);
+  transition: background 0.2s;
+}
+
+.year-dot.partial { background: var(--soft-lavender); }
+.year-dot.complete { background: var(--teal); }
+.year-dot.complete-all { background: var(--gold); }
+
+.year-card.golden {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(246,199,68,0.2);
+}
+
+.year-card.golden::after {
+  content: '\uD83C\uDFC6';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 1.2rem;
+}
+
+.year-streak-info {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* ─── CONFETTI & CELEBRATIONS ─── */
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  animation: confettiFall linear forwards;
+  opacity: 0.9;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg) scale(0.5); opacity: 0; }
+}
+
+/* Quote Card */
+.quote-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  background: rgba(0,0,0,0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.quote-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.quote-card {
+  max-width: 420px;
+  padding: 36px 32px;
+  text-align: center;
+  animation: quoteSlideUp 0.5s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+}
+
+@keyframes quoteSlideUp {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.quote-emoji { font-size: 2.5rem; margin-bottom: 16px; }
+
+.quote-text {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+
+.quote-close {
+  background: linear-gradient(135deg, var(--coral), var(--coral-soft));
+  border: none;
+  color: white;
+  padding: 10px 28px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: transform 0.2s;
+}
+
+.quote-close:hover { transform: scale(1.05); }
+
+/* ─── EMOJI RAIN ─── */
+.emoji-rain {
+  position: fixed;
+  font-size: 1.5rem;
+  top: -30px;
+  animation: emojiDrop linear forwards;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+@keyframes emojiDrop {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+
+/* ─── FULL SCREEN CELEBRATION (yearly) ─── */
+.grand-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: radial-gradient(circle at center, rgba(45,27,105,0.95), rgba(26,14,62,0.98));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10001;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.grand-overlay.show { opacity: 1; pointer-events: auto; }
+
+.grand-emoji { font-size: 4rem; margin-bottom: 20px; animation: grandPulse 1.5s ease-in-out infinite; }
+
+@keyframes grandPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.grand-text {
+  font-size: 1.3rem;
+  line-height: 1.7;
+  text-align: center;
+  max-width: 500px;
+  padding: 0 20px;
+  margin-bottom: 30px;
+}
+
+.grand-close {
+  background: linear-gradient(135deg, var(--gold), #f59e0b);
+  border: none;
+  color: #1a0e3e;
+  padding: 14px 40px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: transform 0.2s;
+}
+
+.grand-close:hover { transform: scale(1.05); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Gaelin's Habit Tracker</h1>
+  <div class="month-nav">
+    <button id="prevMonth" aria-label="Previous month">&#8249;</button>
+    <span id="monthLabel"></span>
+    <button id="nextMonth" aria-label="Next month">&#8250;</button>
+  </div>
+  <div class="view-toggle">
+    <button id="toggleView">Year Overview</button>
+  </div>
+</header>
+
+<div class="app-container">
+  <!-- ─── MONTHLY VIEW ─── -->
+  <div class="monthly-view" id="monthlyView">
+    <div class="main-col">
+      <!-- Monthly Progress Bar (top) -->
+      <div class="top-progress glass" id="topProgress">
+        <div class="top-progress-row">
+          <h3>Monthly Progress</h3>
+          <div class="top-progress-stats">
+            <span id="topProgressLabel">0%</span>
+            <span class="top-progress-detail" id="topProgressDetail"></span>
+          </div>
+        </div>
+        <div class="monthly-progress-bar">
+          <div class="monthly-progress-fill" id="monthlyProgressFill" style="width:0%"></div>
+        </div>
+        <div class="top-streak-row">
+          <div class="top-streak-item">
+            <span class="top-streak-num" id="currentStreakNum">0</span>
+            <span class="top-streak-label">Current Streak</span>
+          </div>
+          <div class="top-streak-item">
+            <span class="top-streak-num" id="bestStreakNum">0</span>
+            <span class="top-streak-label">Best Streak</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Focus -->
+      <div class="today-card glass" id="todayCard">
+        <div class="today-header">
+          <h2>Today's Focus</h2>
+          <span class="today-date" id="todayDate"></span>
+        </div>
+        <div class="today-content">
+          <div class="today-habits" id="todayHabits"></div>
+          <div class="today-stats">
+            <div class="progress-ring-wrap">
+              <svg class="progress-ring" viewBox="0 0 90 90">
+                <circle class="bg" cx="45" cy="45" r="38"/>
+                <circle class="fg" id="progressRing" cx="45" cy="45" r="38"
+                  stroke-dasharray="238.76" stroke-dashoffset="238.76"/>
+              </svg>
+              <div class="progress-pct" id="progressPct">0%</div>
+            </div>
+            <div class="streak-badge" id="streakBadge">
+              <span id="streakText">0 day streak</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar -->
+      <div class="calendar-section glass">
+        <h3>Calendar</h3>
+        <div class="cal-header">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+          <span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="day-detail glass" id="dayDetail">
+          <div class="day-detail-title" id="dayDetailTitle"></div>
+          <div id="dayDetailHabits"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-card glass">
+        <h3>Habits</h3>
+        <div id="habitList"></div>
+        <div class="add-habit-row">
+          <input type="text" id="newHabitInput" placeholder="New habit..." maxlength="40">
+          <button class="add-habit-btn" id="addHabitBtn" aria-label="Add habit">+</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── YEAR VIEW ─── -->
+  <div class="year-view" id="yearView">
+    <div class="year-progress-bar">
+      <div class="glass">
+        <h3 style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-secondary);margin-bottom:10px;">2026 Progress</h3>
+        <div class="monthly-progress-bar">
+          <div class="monthly-progress-fill" id="yearProgressFill" style="width:0%"></div>
+        </div>
+        <div class="progress-label">
+          <span id="yearProgressLabel">0%</span>
+          <span id="yearStreakLabel"></span>
+        </div>
+      </div>
+    </div>
+    <div class="year-grid" id="yearGrid"></div>
+  </div>
+</div>
+
+<!-- Quote Overlay -->
+<div class="quote-overlay" id="quoteOverlay">
+  <div class="quote-card glass">
+    <div class="quote-emoji" id="quoteEmoji"></div>
+    <div class="quote-text" id="quoteText"></div>
+    <button class="quote-close" id="quoteClose">Keep Going!</button>
+  </div>
+</div>
+
+<!-- Grand Yearly Celebration -->
+<div class="grand-overlay" id="grandOverlay">
+  <div class="grand-emoji">&#127775;&#127881;&#128081;&#127881;&#127775;</div>
+  <div class="grand-text" id="grandText"></div>
+  <button class="grand-close" id="grandClose">I Did It!</button>
+</div>
+
+<!-- Confetti container -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+// ─── DATA ───
+const YEAR = 2026;
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const DEFAULT_HABITS = ['10 Pushups', 'Intermittent Fasting', 'Read for 2 Min'];
+const MAX_HABITS = 10;
+
+const QUOTES = [
+  "You crushed it today, Gaelin! So proud of you. \u2014 Sol",
+  "Every day you show up is a win. Keep going, beautiful! \u2014 Sol",
+  "Consistency is your superpower. Love you! \u2014 Sol",
+  "Another day, another reason I admire your dedication. \u2014 Sol",
+  "You're building something amazing, one day at a time. \u2014 Sol",
+  "The discipline you show every day inspires me. \u2014 Sol",
+  "Nothing can stop you when you put your mind to it. \u2014 Sol",
+  "Look at you go! You make it look easy. \u2014 Sol",
+  "Your commitment to growth is beautiful. Keep shining! \u2014 Sol",
+  "Day by day, you're becoming the best version of yourself. \u2014 Sol",
+  "I believe in you more than you know. Always. \u2014 Sol",
+  "You didn't just show up today \u2014 you showed out! \u2014 Sol",
+  "Proud doesn't even begin to describe how I feel. \u2014 Sol",
+  "You're proof that small steps lead to big things. \u2014 Sol",
+  "Keep going, queen. The world is yours. \u2014 Sol"
+];
+
+const MONTHLY_MSG = "A PERFECT month?! Gaelin, you are absolutely incredible. I'm so proud of you! \u2014 Sol";
+const YEARLY_MSG = "365 days of showing up for yourself. Gaelin, you are unstoppable. I love you and I'm endlessly proud. \u2014 Sol";
+
+// ─── STATE ───
+let data = loadData();
+let currentMonth = todayMonth(); // 0-indexed
+let selectedDay = null;
+let viewMode = 'month'; // 'month' | 'year'
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function todayMonth() {
+  const d = new Date();
+  return d.getFullYear() === YEAR ? d.getMonth() : 0;
+}
+
+function monthKey(m) { return `${YEAR}-${String(m+1).padStart(2,'0')}`; }
+
+function dayKey(m, d) { return `${monthKey(m)}-${String(d).padStart(2,'0')}`; }
+
+function daysInMonth(m) { return new Date(YEAR, m+1, 0).getDate(); }
+
+function firstDayOfMonth(m) { return new Date(YEAR, m, 1).getDay(); }
+
+function isToday(m, d) {
+  const now = new Date();
+  return now.getFullYear() === YEAR && now.getMonth() === m && now.getDate() === d;
+}
+
+function isPast(m, d) {
+  const now = new Date();
+  now.setHours(23,59,59,999);
+  return new Date(YEAR, m, d) <= now;
+}
+
+// ─── PERSISTENCE ───
+function loadData() {
+  try {
+    const raw = localStorage.getItem('gaelin-habits-2026');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { habits: {}, completions: {} };
+}
+
+function saveData() {
+  localStorage.setItem('gaelin-habits-2026', JSON.stringify(data));
+}
+
+function getHabits(m) {
+  const key = monthKey(m);
+  if (!data.habits[key]) {
+    // Copy from previous month or use defaults
+    let prev = m > 0 ? data.habits[monthKey(m-1)] : null;
+    data.habits[key] = prev ? [...prev] : [...DEFAULT_HABITS];
+    saveData();
+  }
+  return data.habits[key];
+}
+
+function getCompletion(m, d) {
+  return data.completions[dayKey(m,d)] || {};
+}
+
+function setCompletion(m, d, habit, val) {
+  const key = dayKey(m,d);
+  if (!data.completions[key]) data.completions[key] = {};
+  data.completions[key][habit] = val;
+  saveData();
+}
+
+// ─── STREAKS ───
+function calcStreak(m) {
+  // Current streak: consecutive days ending at today (or most recent past day) with all habits done
+  const habits = getHabits(m);
+  if (habits.length === 0) return { current: 0, best: 0 };
+
+  const today = new Date();
+  const totalDays = daysInMonth(m);
+  let current = 0;
+  let best = 0;
+  let streak = 0;
+
+  for (let d = 1; d <= totalDays; d++) {
+    if (!isPast(m, d)) break;
+    const comp = getCompletion(m, d);
+    const allDone = habits.every(h => comp[h] === true);
+    if (allDone) {
+      streak++;
+      best = Math.max(best, streak);
+    } else {
+      streak = 0;
+    }
+  }
+  current = streak;
+  return { current, best };
+}
+
+function calcGlobalStreak() {
+  // Longest streak across all months
+  let longest = 0;
+  let streak = 0;
+  for (let m = 0; m < 12; m++) {
+    const habits = getHabits(m);
+    if (habits.length === 0) continue;
+    const totalDays = daysInMonth(m);
+    for (let d = 1; d <= totalDays; d++) {
+      if (!isPast(m, d)) { longest = Math.max(longest, streak); return longest; }
+      const comp = getCompletion(m, d);
+      const allDone = habits.every(h => comp[h] === true);
+      if (allDone) {
+        streak++;
+        longest = Math.max(longest, streak);
+      } else {
+        streak = 0;
+      }
+    }
+  }
+  return longest;
+}
+
+// ─── RENDER ───
+function render() {
+  renderMonthLabel();
+  renderTodayCard();
+  renderCalendar();
+  renderSidebar();
+  renderDayDetail();
+  if (viewMode === 'year') renderYearView();
+}
+
+function renderMonthLabel() {
+  document.getElementById('monthLabel').textContent = `${MONTH_NAMES[currentMonth]} ${YEAR}`;
+}
+
+function renderTodayCard() {
+  const todayCard = document.getElementById('todayCard');
+  const now = new Date();
+  const isCurrMonth = now.getFullYear() === YEAR && now.getMonth() === currentMonth;
+
+  document.getElementById('todayDate').textContent = isCurrMonth
+    ? now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+    : `${MONTH_NAMES[currentMonth]} ${YEAR}`;
+
+  if (!isCurrMonth) {
+    document.getElementById('todayHabits').innerHTML = '<div style="color:var(--text-secondary);font-size:0.9rem;padding:12px 0;">Navigate to the current month to see today\'s habits.</div>';
+    updateProgressRing(0);
+    document.getElementById('streakText').textContent = '';
+    return;
+  }
+
+  const day = now.getDate();
+  const habits = getHabits(currentMonth);
+  const comp = getCompletion(currentMonth, day);
+
+  let html = '';
+  habits.forEach(h => {
+    const done = comp[h] === true;
+    html += `<div class="habit-item ${done ? 'done' : ''}" data-habit="${escHtml(h)}" data-day="${day}">
+      <div class="habit-check ${done ? 'checked' : ''}">
+        <svg viewBox="0 0 24 24"><polyline points="4 12 9 17.5 20 5.5"/></svg>
+      </div>
+      <span class="habit-label">${escHtml(h)}</span>
+    </div>`;
+  });
+  document.getElementById('todayHabits').innerHTML = html;
+
+  // Attach click handlers
+  document.querySelectorAll('#todayHabits .habit-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const habit = el.dataset.habit;
+      const d = parseInt(el.dataset.day);
+      const currentVal = getCompletion(currentMonth, d)[habit] === true;
+      setCompletion(currentMonth, d, habit, !currentVal);
+      render();
+      if (!currentVal) checkCelebrations(currentMonth, d);
+    });
+  });
+
+  // Progress
+  const total = habits.length;
+  const done = total > 0 ? habits.filter(h => comp[h] === true).length : 0;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  updateProgressRing(pct);
+
+  // Streak
+  const { current } = calcStreak(currentMonth);
+  const fire = current >= 3 ? '\uD83D\uDD25 ' : '';
+  document.getElementById('streakText').textContent = `${fire}${current} day streak`;
+}
+
+function updateProgressRing(pct) {
+  const circ = 2 * Math.PI * 38; // ~238.76
+  const offset = circ - (pct / 100) * circ;
+  const ring = document.getElementById('progressRing');
+  ring.style.strokeDashoffset = offset;
+  ring.classList.toggle('complete', pct === 100);
+  document.getElementById('progressPct').textContent = `${pct}%`;
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('calGrid');
+  const habits = getHabits(currentMonth);
+  const totalDays = daysInMonth(currentMonth);
+  const firstDay = firstDayOfMonth(currentMonth);
+
+  let html = '';
+
+  // Empty cells before first day
+  for (let i = 0; i < firstDay; i++) {
+    html += '<div class="cal-day empty"></div>';
+  }
+
+  // Build completion data for chain detection
+  const dayCompletions = [];
+  for (let d = 1; d <= totalDays; d++) {
+    const comp = getCompletion(currentMonth, d);
+    const done = habits.length > 0 ? habits.filter(h => comp[h] === true).length : 0;
+    const pct = habits.length > 0 ? done / habits.length : 0;
+    dayCompletions.push(pct);
+  }
+
+  for (let d = 1; d <= totalDays; d++) {
+    const pct = dayCompletions[d-1];
+    const past = isPast(currentMonth, d);
+    const today = isToday(currentMonth, d);
+    const sel = selectedDay === d;
+
+    let cls = 'cal-day';
+    if (today) cls += ' today';
+    if (sel) cls += ' selected';
+
+    if (past && habits.length > 0) {
+      if (pct === 1) cls += ' complete';
+      else if (pct > 0) cls += ' partial';
+      else cls += ' future';
+    } else {
+      cls += ' future';
+    }
+
+    // Chain: check if next day is also complete and on same row
+    const dayOfWeek = (firstDay + d - 1) % 7;
+    if (pct === 1 && d < totalDays && dayCompletions[d] === 1 && dayOfWeek < 6) {
+      cls += ' chain-right';
+    }
+
+    html += `<div class="${cls}" data-day="${d}">${d}</div>`;
+  }
+
+  grid.innerHTML = html;
+
+  // Click handlers
+  grid.querySelectorAll('.cal-day:not(.empty)').forEach(el => {
+    el.addEventListener('click', () => {
+      const d = parseInt(el.dataset.day);
+      selectedDay = selectedDay === d ? null : d;
+      render();
+    });
+  });
+}
+
+function renderDayDetail() {
+  const detail = document.getElementById('dayDetail');
+  if (selectedDay === null) {
+    detail.classList.remove('show');
+    return;
+  }
+  detail.classList.add('show');
+
+  const d = selectedDay;
+  const habits = getHabits(currentMonth);
+  const comp = getCompletion(currentMonth, d);
+  const dateObj = new Date(YEAR, currentMonth, d);
+  document.getElementById('dayDetailTitle').textContent = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+  let html = '';
+  habits.forEach(h => {
+    const done = comp[h] === true;
+    html += `<div class="habit-item ${done ? 'done' : ''}" data-habit="${escHtml(h)}" data-day="${d}">
+      <div class="habit-check ${done ? 'checked' : ''}">
+        <svg viewBox="0 0 24 24"><polyline points="4 12 9 17.5 20 5.5"/></svg>
+      </div>
+      <span class="habit-label">${escHtml(h)}</span>
+    </div>`;
+  });
+  document.getElementById('dayDetailHabits').innerHTML = html;
+
+  document.querySelectorAll('#dayDetailHabits .habit-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const habit = el.dataset.habit;
+      const day = parseInt(el.dataset.day);
+      const currentVal = getCompletion(currentMonth, day)[habit] === true;
+      setCompletion(currentMonth, day, habit, !currentVal);
+      render();
+      if (!currentVal) checkCelebrations(currentMonth, day);
+    });
+  });
+}
+
+function renderSidebar() {
+  const habits = getHabits(currentMonth);
+  const totalDays = daysInMonth(currentMonth);
+  const listEl = document.getElementById('habitList');
+
+  let html = '';
+  habits.forEach(h => {
+    let completedDays = 0;
+    let pastDays = 0;
+    for (let d = 1; d <= totalDays; d++) {
+      if (isPast(currentMonth, d)) {
+        pastDays++;
+        if (getCompletion(currentMonth, d)[h] === true) completedDays++;
+      }
+    }
+    const pct = pastDays > 0 ? Math.round(completedDays / pastDays * 100) : 0;
+
+    html += `<div class="habit-manage-item">
+      <span class="habit-manage-name">${escHtml(h)}</span>
+      <span class="habit-manage-stats">${completedDays}/${pastDays} &middot; ${pct}%</span>
+      <button class="habit-manage-remove" data-habit="${escHtml(h)}" title="Remove habit">&times;</button>
+    </div>
+    <div class="habit-progress-bar"><div class="habit-progress-fill" style="width:${pct}%"></div></div>`;
+  });
+  listEl.innerHTML = html;
+
+  // Remove handlers
+  listEl.querySelectorAll('.habit-manage-remove').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const habit = btn.dataset.habit;
+      removeHabit(currentMonth, habit);
+    });
+  });
+
+  // Add button state
+  const addBtn = document.getElementById('addHabitBtn');
+  addBtn.disabled = habits.length >= MAX_HABITS;
+
+  // Monthly progress (top bar)
+  let totalChecks = 0;
+  let possibleChecks = 0;
+  for (let d = 1; d <= totalDays; d++) {
+    if (isPast(currentMonth, d)) {
+      const comp = getCompletion(currentMonth, d);
+      habits.forEach(h => {
+        possibleChecks++;
+        if (comp[h] === true) totalChecks++;
+      });
+    }
+  }
+  const monthPct = possibleChecks > 0 ? Math.round(totalChecks / possibleChecks * 100) : 0;
+  const fillEl = document.getElementById('monthlyProgressFill');
+  fillEl.style.width = monthPct + '%';
+  fillEl.classList.toggle('perfect', monthPct === 100 && possibleChecks > 0);
+  document.getElementById('topProgressLabel').textContent = monthPct + '%';
+  document.getElementById('topProgressDetail').textContent = `${totalChecks}/${possibleChecks} checks`;
+
+  // Streaks
+  const { current, best } = calcStreak(currentMonth);
+  document.getElementById('currentStreakNum').textContent = current;
+  document.getElementById('bestStreakNum').textContent = best;
+}
+
+function renderYearView() {
+  const grid = document.getElementById('yearGrid');
+  let html = '';
+
+  let totalChecks = 0;
+  let possibleChecks = 0;
+
+  for (let m = 0; m < 12; m++) {
+    const habits = getHabits(m);
+    const totalDays = daysInMonth(m);
+    let mChecks = 0;
+    let mPossible = 0;
+    const dayPcts = [];
+
+    for (let d = 1; d <= totalDays; d++) {
+      if (isPast(m, d)) {
+        const comp = getCompletion(m, d);
+        let dayDone = 0;
+        habits.forEach(h => {
+          mPossible++;
+          if (comp[h] === true) { dayDone++; mChecks++; }
+        });
+        dayPcts.push(habits.length > 0 ? dayDone / habits.length : 0);
+      } else {
+        dayPcts.push(-1); // future
+      }
+    }
+
+    totalChecks += mChecks;
+    possibleChecks += mPossible;
+
+    const mPct = mPossible > 0 ? Math.round(mChecks / mPossible * 100) : 0;
+    const isPerfect = mPct === 100 && mPossible > 0;
+
+    html += `<div class="year-card glass ${isPerfect ? 'golden' : ''}" data-month="${m}">
+      <div class="year-card-header">
+        <span class="year-card-month">${MONTH_NAMES[m]}</span>
+        <span class="year-card-pct ${isPerfect ? 'perfect' : ''}">${mPossible > 0 ? mPct + '%' : '\u2014'}</span>
+      </div>
+      <div class="year-card-dots">`;
+
+    dayPcts.forEach(pct => {
+      let dotClass = 'year-dot';
+      if (pct < 0) dotClass += '';
+      else if (pct === 1) dotClass += ' complete-all';
+      else if (pct > 0) dotClass += ' partial';
+      html += `<div class="${dotClass}"></div>`;
+    });
+
+    html += `</div>
+      <div class="year-streak-info">${mPossible > 0 ? mChecks + '/' + mPossible + ' checks' : 'No data yet'}</div>
+    </div>`;
+  }
+
+  grid.innerHTML = html;
+
+  // Year progress
+  const yPct = possibleChecks > 0 ? Math.round(totalChecks / possibleChecks * 100) : 0;
+  document.getElementById('yearProgressFill').style.width = yPct + '%';
+  document.getElementById('yearProgressLabel').textContent = yPct + '%';
+  const globalStreak = calcGlobalStreak();
+  document.getElementById('yearStreakLabel').textContent = `Longest streak: ${globalStreak} days`;
+
+  // Click handlers
+  grid.querySelectorAll('.year-card').forEach(card => {
+    card.addEventListener('click', () => {
+      currentMonth = parseInt(card.dataset.month);
+      viewMode = 'month';
+      updateViewMode();
+      render();
+    });
+  });
+}
+
+// ─── HABIT MANAGEMENT ───
+function addHabit(m, name) {
+  const key = monthKey(m);
+  const habits = getHabits(m);
+  if (habits.length >= MAX_HABITS) return;
+  if (habits.includes(name)) return;
+  habits.push(name);
+  data.habits[key] = habits;
+  saveData();
+  render();
+}
+
+function removeHabit(m, name) {
+  const key = monthKey(m);
+  const habits = getHabits(m);
+  const idx = habits.indexOf(name);
+  if (idx === -1) return;
+  habits.splice(idx, 1);
+  data.habits[key] = habits;
+  saveData();
+  render();
+}
+
+// ─── CELEBRATIONS ───
+let celebrationShown = {};
+
+function checkCelebrations(m, d) {
+  const habits = getHabits(m);
+  const comp = getCompletion(m, d);
+  const allDone = habits.length > 0 && habits.every(h => comp[h] === true);
+
+  if (!allDone) return;
+
+  const key = dayKey(m, d);
+  if (celebrationShown[key]) return;
+  celebrationShown[key] = true;
+
+  // Daily celebration
+  fireConfetti('daily');
+  fireEmojiRain();
+  setTimeout(() => showQuote('daily'), 600);
+
+  // Check monthly
+  setTimeout(() => {
+    if (isMonthPerfect(m)) {
+      const mk = monthKey(m);
+      if (!celebrationShown['month-' + mk]) {
+        celebrationShown['month-' + mk] = true;
+        fireConfetti('monthly');
+        setTimeout(() => showQuote('monthly'), 800);
+      }
+
+      // Check yearly
+      setTimeout(() => {
+        if (isYearPerfect()) {
+          if (!celebrationShown['year']) {
+            celebrationShown['year'] = true;
+            fireConfetti('yearly');
+            setTimeout(() => showGrandCelebration(), 1000);
+          }
+        }
+      }, 1500);
+    }
+  }, 3000);
+}
+
+function isMonthPerfect(m) {
+  const habits = getHabits(m);
+  if (habits.length === 0) return false;
+  const totalDays = daysInMonth(m);
+  for (let d = 1; d <= totalDays; d++) {
+    if (!isPast(m, d)) return false;
+    const comp = getCompletion(m, d);
+    if (!habits.every(h => comp[h] === true)) return false;
+  }
+  return true;
+}
+
+function isYearPerfect() {
+  for (let m = 0; m < 12; m++) {
+    if (!isMonthPerfect(m)) return false;
+  }
+  return true;
+}
+
+function fireConfetti(level) {
+  const container = document.getElementById('confettiContainer');
+  const count = level === 'yearly' ? 150 : level === 'monthly' ? 80 : 40;
+  const colors = level === 'yearly'
+    ? ['#f6c744','#f87171','#60a5fa','#34d399','#a78bfa','#fb923c','#e879f9']
+    : level === 'monthly'
+    ? ['#f6c744','#fde68a','#b794f6','#e9d5ff','#f59e0b']
+    : ['#b794f6','#e9d5ff','#7c3aed','#f6c744','#fde68a'];
+
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const size = Math.random() * 8 + 4;
+    const shapes = ['circle','square','star'];
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+    piece.style.animationDelay = (Math.random() * 0.8) + 's';
+
+    if (shape === 'circle') {
+      piece.style.width = size + 'px';
+      piece.style.height = size + 'px';
+      piece.style.borderRadius = '50%';
+      piece.style.background = color;
+    } else if (shape === 'square') {
+      piece.style.width = size + 'px';
+      piece.style.height = size + 'px';
+      piece.style.background = color;
+      piece.style.borderRadius = '2px';
+    } else {
+      piece.textContent = ['✨','⭐','💜','🌟'][Math.floor(Math.random()*4)];
+      piece.style.fontSize = (size + 6) + 'px';
+    }
+
+    container.appendChild(piece);
+  }
+
+  setTimeout(() => { container.innerHTML = ''; }, 4000);
+}
+
+function fireEmojiRain() {
+  const emojis = ['💜','⭐','✨','🌟','💫','🎉'];
+  for (let i = 0; i < 15; i++) {
+    const el = document.createElement('div');
+    el.className = 'emoji-rain';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    el.style.animationDelay = (Math.random() * 1) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+}
+
+function showQuote(type) {
+  const overlay = document.getElementById('quoteOverlay');
+  const emojiEl = document.getElementById('quoteEmoji');
+  const textEl = document.getElementById('quoteText');
+
+  if (type === 'monthly') {
+    emojiEl.textContent = '\uD83C\uDFC6\uD83D\uDC9C';
+    textEl.textContent = MONTHLY_MSG;
+  } else {
+    emojiEl.textContent = ['\uD83D\uDC9C','\u2728','\uD83C\uDF1F','\uD83C\uDF89'][Math.floor(Math.random()*4)];
+    textEl.textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  }
+
+  overlay.classList.add('show');
+}
+
+function showGrandCelebration() {
+  document.getElementById('grandText').textContent = YEARLY_MSG;
+  document.getElementById('grandOverlay').classList.add('show');
+}
+
+// ─── VIEW TOGGLE ───
+function updateViewMode() {
+  const btn = document.getElementById('toggleView');
+  const monthlyView = document.getElementById('monthlyView');
+  const yearView = document.getElementById('yearView');
+
+  if (viewMode === 'year') {
+    btn.textContent = 'Monthly View';
+    btn.classList.add('active');
+    monthlyView.classList.add('hidden');
+    yearView.classList.add('show');
+    renderYearView();
+  } else {
+    btn.textContent = 'Year Overview';
+    btn.classList.remove('active');
+    monthlyView.classList.remove('hidden');
+    yearView.classList.remove('show');
+  }
+}
+
+// ─── UTILITY ───
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ─── EVENT LISTENERS ───
+document.getElementById('prevMonth').addEventListener('click', () => {
+  if (currentMonth > 0) { currentMonth--; selectedDay = null; render(); }
+});
+
+document.getElementById('nextMonth').addEventListener('click', () => {
+  if (currentMonth < 11) { currentMonth++; selectedDay = null; render(); }
+});
+
+document.getElementById('toggleView').addEventListener('click', () => {
+  viewMode = viewMode === 'month' ? 'year' : 'month';
+  updateViewMode();
+});
+
+document.getElementById('addHabitBtn').addEventListener('click', () => {
+  const input = document.getElementById('newHabitInput');
+  const name = input.value.trim();
+  if (name) {
+    addHabit(currentMonth, name);
+    input.value = '';
+  }
+});
+
+document.getElementById('newHabitInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    document.getElementById('addHabitBtn').click();
+  }
+});
+
+document.getElementById('quoteClose').addEventListener('click', () => {
+  document.getElementById('quoteOverlay').classList.remove('show');
+});
+
+document.getElementById('quoteOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) {
+    document.getElementById('quoteOverlay').classList.remove('show');
+  }
+});
+
+document.getElementById('grandClose').addEventListener('click', () => {
+  document.getElementById('grandOverlay').classList.remove('show');
+});
+
+// ─── INIT ───
+render();
+</script>
+</body>
+</html>
